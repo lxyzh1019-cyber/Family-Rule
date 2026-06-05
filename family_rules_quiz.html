@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Rules — Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f5eddd; --ink:#2b2620; --ink-soft:#5c5345;
+    --accent:#b5482e; --accent-deep:#8f3320; --green:#41684a;
+    --gold:#c98a2b; --line:#d8cbb2; --card:#fffaf0;
+    --kid:#2f6f8f; --kid-deep:#234f66; --parent:#9a4a2a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Newsreader',Georgia,serif;
+    background:radial-gradient(circle at 15% 10%,rgba(201,138,43,.07),transparent 40%),radial-gradient(circle at 85% 90%,rgba(181,72,46,.06),transparent 45%),var(--paper);
+    color:var(--ink);min-height:100vh;line-height:1.55;padding:30px 18px 90px;}
+  .sheet{max-width:760px;margin:0 auto}
+  header{text-align:center;border-bottom:3px double var(--line);padding-bottom:22px;margin-bottom:8px}
+  .kicker{font-family:'Fraunces',serif;font-weight:600;letter-spacing:.32em;text-transform:uppercase;font-size:12px;color:var(--accent)}
+  h1{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(34px,7vw,56px);line-height:.98;margin:10px 0 6px;letter-spacing:-.01em}
+  .sub{font-style:italic;color:var(--ink-soft);font-size:17px}
+
+  /* ---- setup panel ---- */
+  .setup{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px;margin:24px 0;box-shadow:5px 6px 0 rgba(43,38,32,.06)}
+  .setup h2{font-family:'Fraunces',serif;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;text-align:center}
+  .opt-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+  .pill{font-family:'Fraunces',serif;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:99px;padding:10px 18px;cursor:pointer;transition:all .15s}
+  .pill:hover{border-color:var(--gold)}
+  .pill.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .setup-label{font-family:'Fraunces',serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);text-align:center;margin-bottom:8px}
+
+  .meta-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:22px 0 14px;font-family:'Fraunces',serif;font-size:13px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.12em}
+  .progress-track{flex:1;min-width:120px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .4s ease}
+  .timer{font-weight:800;font-size:16px;color:var(--ink)}
+  .timer.warn{color:var(--accent)}
+  .timer.danger{color:var(--accent-deep);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.45}}
+
+  /* ---- two-player scoreboard ---- */
+  .scoreboard{display:none;gap:14px;margin:8px 0 22px}
+  .scoreboard.show{display:flex}
+  .team{flex:1;border:2px solid var(--line);border-radius:4px;padding:12px 14px;text-align:center;background:#fff;transition:all .2s;opacity:.55}
+  .team.active{opacity:1;transform:translateY(-3px)}
+  .team.kid.active{border-color:var(--kid);box-shadow:4px 5px 0 rgba(47,111,143,.18)}
+  .team.parent.active{border-color:var(--parent);box-shadow:4px 5px 0 rgba(154,74,42,.18)}
+  .team-name{font-family:'Fraunces',serif;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:13px}
+  .team.kid .team-name{color:var(--kid-deep)}
+  .team.parent .team-name{color:var(--parent)}
+  .team-score{font-family:'Fraunces',serif;font-weight:800;font-size:34px;line-height:1.1}
+  .turn-flag{font-style:italic;font-size:12px;color:var(--ink-soft);min-height:16px}
+
+  .q-card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px 24px 20px;margin-bottom:18px;box-shadow:5px 6px 0 rgba(43,38,32,.06)}
+  .q-card.turn-kid{border-left:5px solid var(--kid)}
+  .q-card.turn-parent{border-left:5px solid var(--parent)}
+  .q-num{font-family:'Fraunces',serif;font-weight:800;font-size:13px;color:var(--accent);letter-spacing:.16em;text-transform:uppercase}
+  .q-who{font-family:'Fraunces',serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-left:8px}
+  .q-who.kid{background:rgba(47,111,143,.15);color:var(--kid-deep)}
+  .q-who.parent{background:rgba(154,74,42,.15);color:var(--parent)}
+  .q-tag{float:right;font-family:'Fraunces',serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+  .q-text{font-size:20px;font-weight:500;margin:12px 0 16px;font-family:'Fraunces',serif}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{border:1px solid var(--line);border-radius:3px;padding:11px 15px;cursor:pointer;font-size:16px;transition:all .15s;background:#fff;display:flex;gap:11px;align-items:flex-start}
+  .opt:hover{border-color:var(--gold);transform:translateX(3px)}
+  .opt .mark{font-family:'Fraunces',serif;font-weight:700;color:var(--accent);flex-shrink:0;width:20px}
+  .opt.chosen{border-color:var(--ink);background:#fbf4e6}
+  .opt.correct{border-color:var(--green);background:#eef3ec}
+  .opt.correct .mark{color:var(--green)}
+  .opt.wrong{border-color:var(--accent);background:#fbe8e2}
+  .opt.locked{cursor:default;pointer-events:none}.opt.locked:hover{transform:none}
+  .explain{margin-top:14px;padding:12px 15px;border-left:3px solid var(--gold);background:rgba(201,138,43,.08);font-style:italic;font-size:15px;color:var(--ink-soft);display:none;border-radius:0 3px 3px 0}
+  .explain.show{display:block}.explain b{color:var(--accent-deep);font-style:normal}
+
+  .controls{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+  button{font-family:'Fraunces',serif;font-weight:600;font-size:15px;letter-spacing:.04em;cursor:pointer;border-radius:3px;padding:14px 28px;transition:all .18s}
+  .btn-primary{background:var(--accent);color:#fff;border:1px solid var(--accent-deep)}.btn-primary:hover{background:var(--accent-deep)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+
+  .scorecard{text-align:center;background:var(--card);border:3px double var(--line);border-radius:4px;padding:32px 26px;margin-bottom:22px;display:none}
+  .scorecard.show{display:block}
+  .score-big{font-family:'Fraunces',serif;font-weight:800;font-size:60px;line-height:1;color:var(--accent)}
+  .score-label{font-family:'Fraunces',serif;letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:var(--ink-soft);margin-top:6px}
+  .verdict{font-style:italic;font-size:19px;margin-top:14px}
+  .winner-row{display:flex;gap:16px;justify-content:center;margin-top:10px}
+  .winner-row .team{opacity:1;max-width:200px}
+  footer{text-align:center;margin-top:40px;font-size:13px;color:var(--ink-soft);font-style:italic}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <div class="kicker">Household Standard &middot; Version 1</div>
+    <h1>The Family Rules Quiz</h1>
+    <p class="sub">Responsibility first. Enjoyment second.</p>
+  </header>
+
+  <div class="setup" id="setup">
+    <h2>Set Up Your Quiz</h2>
+    <div class="setup-label">Mode</div>
+    <div class="opt-row" id="modeRow">
+      <div class="pill on" data-mode="solo">Solo</div>
+      <div class="pill" data-mode="versus">Kids vs Parents</div>
+    </div>
+    <div class="setup-label">Questions</div>
+    <div class="opt-row" id="lenRow">
+      <div class="pill" data-len="6">6</div>
+      <div class="pill on" data-len="10">10</div>
+      <div class="pill" data-len="20">20</div>
+    </div>
+    <div class="setup-label">Timer per question</div>
+    <div class="opt-row" id="timeRow">
+      <div class="pill" data-time="0">Off</div>
+      <div class="pill" data-time="15">15s</div>
+      <div class="pill on" data-time="20">20s</div>
+      <div class="pill" data-time="30">30s</div>
+    </div>
+    <div class="controls" style="margin-top:8px">
+      <button class="btn-primary" id="startBtn">Start Quiz</button>
+    </div>
+  </div>
+
+  <div class="meta-bar" id="metaBar" style="display:none">
+    <span id="answered">0 answered</span>
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+    <span class="timer" id="timer">—</span>
+  </div>
+
+  <div class="scoreboard" id="scoreboard">
+    <div class="team kid" id="teamKid"><div class="team-name">Kids</div><div class="team-score" id="kidScore">0</div><div class="turn-flag" id="kidFlag"></div></div>
+    <div class="team parent" id="teamParent"><div class="team-name">Parents</div><div class="team-score" id="parentScore">0</div><div class="turn-flag" id="parentFlag"></div></div>
+  </div>
+
+  <div class="scorecard" id="scorecard"></div>
+  <div id="quiz"></div>
+
+  <div class="controls" id="liveControls" style="display:none">
+    <button class="btn-primary" id="checkBtn">Check Answers</button>
+    <button class="btn-ghost" id="restartBtn">&#8635; New Quiz</button>
+  </div>
+
+  <footer>120-question pool &middot; reshuffles every quiz &middot; Family Rules V1</footer>
+</div>
+
+<script>
+const POOL = [
+// ===== Checklist / Responsibility First (1-8) =====
+{tag:"Checklist",q:"Before reading, playing, or asking for treats, what must come first?",o:["Asking a parent nicely","Your checklist and responsibilities","Reading — always allowed first","A quick snack"],a:1,why:"Responsibility first. Enjoyment second. The checklist comes before any fun."},
+{tag:"Checklist",q:"Which of these is part of the checklist before enjoyment?",o:["Watching TV","Room tidy and gear ready","Calling a friend","Picking a dessert"],a:1,why:"The checklist includes school items, training gear, a tidy room, and assigned tasks."},
+{tag:"Checklist",q:"The house rule on order of the day is:",o:["Enjoyment first, work later","Responsibility first, enjoyment second","Work only if you feel like it","Whatever the child decides"],a:1,why:"Responsibility first. Enjoyment second."},
+{tag:"Checklist",q:"After reading a book, you should be able to explain three things. Which is one?",o:["How long it took","What you learned","Who else read it","Where you bought it"],a:1,why:"After reading: what happened, what you learned, and what idea is useful in real life."},
+{tag:"Checklist",q:"Putting dirty clothes away is part of:",o:["A paid job","Your basic checklist","Travel rules","Coach's instructions"],a:1,why:"Putting dirty clothes away is a standard checklist item."},
+{tag:"Checklist",q:"If reading is being used to avoid a chore, what happens?",o:["Nothing, reading wins","The book closes and the chore is done first","You get extra reading time","You get paid"],a:1,why:"The book closes immediately, the chore is finished, then reading resumes."},
+{tag:"Checklist",q:"Cleaning the bathroom after you use it is:",o:["Optional","Part of your responsibilities","Only an adult job","A paid task"],a:1,why:"Bathroom-after-use is on the checklist of personal responsibilities."},
+{tag:"Checklist",q:"\u201CResponsibility first. Enjoyment ___.\u201D",o:["never","second","optional","equal"],a:1,why:"Responsibility first. Enjoyment second."},
+
+// ===== Problem-Solving Before Complaining (9-15) =====
+{tag:"Problem-Solving",q:"When you hit a problem, what should you do BEFORE complaining?",o:["Tell a parent how annoyed you are","Wait for help","Try to solve it and explain what you tried","Compare to other kids"],a:2,why:"No complaining before problem-solving."},
+{tag:"Problem-Solving",q:"What is the correct speaking format for raising a problem?",o:["Cry, then ask","I observed / The problem is / I tried / My request is","Just demand help","Blame someone first"],a:1,why:"Use: I observed\u2026 The problem is\u2026 I tried\u2026 My request is\u2026"},
+{tag:"Problem-Solving",q:"Frustration is a feeling. Problem-solving is a:",o:["Waste of time","Skill","Punishment","Privilege"],a:1,why:"Frustration is a feeling; problem-solving is a skill this family trains."},
+{tag:"Problem-Solving",q:"Which is the CORRECT way to report a lost book?",o:["\u201CI can't find it, you never help!\u201D","\u201CI checked my room and living room, I'll check the basket next, can you help if not?\u201D","\u201CThis is so annoying!\u201D","\u201CSomeone took it!\u201D"],a:1,why:"Show what you observed, the problem, what you tried, and your request."},
+{tag:"Problem-Solving",q:"\u201CBut I am frustrated!\u201D What's the family answer?",o:["Then you can complain","Being frustrated is allowed; complaining rudely is not","Go to your room","Frustration isn't real"],a:1,why:"Feelings are allowed; rude complaining is not."},
+{tag:"Problem-Solving",q:"If a child complains first instead of problem-solving, the parent will:",o:["Solve it immediately","Pause and ask them to restate it properly","Ignore them forever","Give a treat"],a:1,why:"The parent pauses, the child restates using the format, then help follows effort."},
+{tag:"Problem-Solving",q:"Complaining is NOT the same as:",o:["Talking","Problem-solving","Breathing","Resting"],a:1,why:"Complaining is not problem-solving."},
+
+// ===== Respectful Communication (16-22) =====
+{tag:"Communication",q:"Which sentence follows the respectful-communication rule?",o:["\u201CYou never listen!\u201D","\u201CI feel you didn't understand my point. Can I explain again?\u201D","\u201CThis is so annoying!\u201D","\u201CYou always do this!\u201D"],a:1,why:"No \u201Cyou always / you never\u201D language. Truth needs respectful delivery."},
+{tag:"Communication",q:"\u201CI'm just telling the truth\u201D — what's the answer?",o:["Then it's fine","A rude truth is still rude; truth needs respectful delivery","Truth doesn't matter","Say it louder"],a:1,why:"A rude truth is still rude. A useful truth helps solve the problem."},
+{tag:"Communication",q:"Which is NOT allowed in family communication?",o:["Asking questions","Disagreeing respectfully","Eye-rolling and rude tone","Sharing an opinion"],a:2,why:"Shouting, rude tone, eye-rolling, and endless arguing are not allowed."},
+{tag:"Communication",q:"The goal of a house discussion is to:",o:["Win the argument","Solve the problem","Prove a parent wrong","Get the last word"],a:1,why:"The goal is not to win the argument — it's to solve the problem."},
+{tag:"Communication",q:"If communication becomes disrespectful, what happens first?",o:["Privilege is removed instantly","Discussion stops and the child takes a reset","The child wins","Nothing"],a:1,why:"Discussion stops, child resets, then restarts respectfully; repeated issues cost privileges."},
+{tag:"Communication",q:"Children MAY do which of these?",o:["Argue endlessly","Disagree respectfully","Use a rude tone","Demand equal authority"],a:1,why:"Children may have opinions, ask questions, and disagree respectfully."},
+{tag:"Communication",q:"\u201CYou always\u201D and \u201Cyou never\u201D language is:",o:["Encouraged","Not allowed","Only for parents","Fine when upset"],a:1,why:"\u201CYou always / you never\u201D language is on the not-allowed list."},
+
+// ===== Authority / Not Equal Decision-Makers (23-30) =====
+{tag:"Authority",q:"Complete the house sentence: \u201CRespect is equal. Authority is ___.\u201D",o:["also equal","not equal","earned by reading","decided by the child"],a:1,why:"Both deserve respect, but parents carry responsibility, so parents decide."},
+{tag:"Authority",q:"Why do parents make the final decision?",o:["They're bigger","They carry the family's responsibility","They're always right","Kids can't think"],a:1,why:"The person carrying the larger responsibility has the larger decision authority."},
+{tag:"Authority",q:"Which comparison does the document use for authority?",o:["A passenger doesn't control the steering wheel","A guest owns the house","A pet runs the home","A toy decides bedtime"],a:0,why:"Passenger and driver both deserve safety, but the driver controls the wheel."},
+{tag:"Authority",q:"In Canada, children have rights. Do rights mean equal authority with parents?",o:["Yes, fully equal","No — rights don't mean equal authority","Only on weekends","Only for teens"],a:1,why:"Children have rights, but rights don't give the same authority as parents."},
+{tag:"Authority",q:"A student and teacher both deserve respect, but:",o:["The student controls the classroom","The student does not control the classroom","They're identical","Neither has authority"],a:1,why:"Respect is shared; classroom authority is not."},
+{tag:"Authority",q:"Which responsibility do parents carry?",o:["Picking the child's friends","Financial, safety, and long-term decisions","Doing all the chores","Nothing"],a:1,why:"Parents carry financial, safety, planning, housing, education, and long-term responsibility."},
+{tag:"Authority",q:"\u201CThat's not fair, why do parents decide?\u201D The answer is fair means:",o:["Exactly the same for all","Responsibility appropriate to your role","Whatever kids want","Nobody decides"],a:1,why:"Fair does not mean same; it means responsibility matched to role."},
+{tag:"Authority",q:"An athlete and coach both deserve respect, but the athlete does not:",o:["Train hard","Decide the training standard","Listen","Compete"],a:1,why:"The athlete doesn't set the training standard — the coach does."},
+
+// ===== "You Did This Too" (31-37) =====
+{tag:"\u201CYou do it too\u201D",q:"\u201CYou use your phone, why can't I?\u201D The answer is:",o:["Fine, you can too","Adults use tools for adult responsibilities; adult tools aren't auto child privileges","Phones are banned","Only weekends"],a:1,why:"Adult tools are not automatically child privileges."},
+{tag:"\u201CYou do it too\u201D",q:"\u201CYou stay up late, why can't I?\u201D The answer points to:",o:["Same rule for all","Children need sleep for growth, school, and health","Bedtime doesn't matter","Stay up too"],a:1,why:"Different body, different responsibility, different rule."},
+{tag:"\u201CYou do it too\u201D",q:"\u201CYou bought something, why can't I buy what I want?\u201D Answer:",o:["Go ahead","Parents earn money and carry family cost; kids may request, not control spending","Money is unlimited","Buy two"],a:1,why:"Children may request things but don't control family spending."},
+{tag:"\u201CYou do it too\u201D",q:"Parents use phones mostly for:",o:["Games","Adult responsibilities like work, bills, safety","Avoiding kids","Nothing useful"],a:1,why:"Adult phone use covers work, money, safety, scheduling, and emergencies."},
+{tag:"\u201CYou do it too\u201D",q:"\u201CAdults have adult freedom because they carry adult ___.\u201D",o:["money","responsibility","phones","opinions"],a:1,why:"Adult freedom comes with adult responsibility, risk, cost, and consequences."},
+{tag:"\u201CYou do it too\u201D",q:"Using a parent's behaviour as an excuse to skip your own duty is:",o:["Smart","Not a valid excuse","Allowed once","Encouraged"],a:1,why:"\u201CYou did this too\u201D is not a valid excuse to avoid responsibility."},
+{tag:"\u201CYou do it too\u201D",q:"When a discussion is about YOUR responsibility, asking about a parent's choice should happen:",o:["Right now, loudly","Later, respectfully","Never","During the chore"],a:1,why:"Correct your action now; you may ask respectfully later."},
+
+// ===== Essentials vs Extras (38-46) =====
+{tag:"Essentials",q:"Which is an ESSENTIAL parents always provide?",o:["Bubble tea","A safe home and food","A vacation","Private lessons"],a:1,why:"Needs are provided. Wants are earned."},
+{tag:"Essentials",q:"Which of these is an EXTRA (a privilege)?",o:["Medical care","Basic clothing","Restaurant meals","School support"],a:2,why:"Restaurants, dessert, camps, and vacations are extras."},
+{tag:"Essentials",q:"\u201CNeeds are provided. Wants are ___.\u201D",o:["ignored","earned","free","endless"],a:1,why:"Needs are provided. Wants are earned."},
+{tag:"Essentials",q:"Do children need to earn essentials like food and a safe home?",o:["Yes, always","No — essentials are provided","Only on weekdays","Only if they ask"],a:1,why:"Children do not need to earn essentials."},
+{tag:"Essentials",q:"\u201CBut other kids get this.\u201D The answer is:",o:["Then you can too","Other families have other rules, budgets, and values","Buy it yourself","Complain more"],a:1,why:"You may notice other families but not use them to reject your own family's responsibility."},
+{tag:"Essentials",q:"Which counts as a basic essential?",o:["Premium snacks","Dental and medical care","Bubble tea","Camps"],a:1,why:"Medical and dental care are essentials."},
+{tag:"Essentials",q:"Private lessons and camps are:",o:["Essentials","Extras / privileges","Free for all kids","Required by law"],a:1,why:"They're extras, earned through behaviour."},
+{tag:"Essentials",q:"Basic transportation for school is:",o:["An extra","An essential","A paid job","A reward"],a:1,why:"Safe transportation for essential needs is provided."},
+{tag:"Essentials",q:"Upgraded equipment is best described as:",o:["A need","A privilege","A right","A chore"],a:1,why:"Upgraded equipment is an extra/privilege."},
+
+// ===== Driving (47-54) =====
+{tag:"Driving",q:"Optional driving (playdates, restaurants) requires what from you?",o:["Nothing — parents must drive","Preparation, respect, and appreciation","Cash payment","A book report"],a:1,why:"Parents are not a free taxi. Optional rides are earned with good behaviour."},
+{tag:"Driving",q:"Which is ESSENTIAL driving?",o:["Friend visit","Medical appointment","Shopping","Birthday party"],a:1,why:"School, medical, and safety needs are essential driving."},
+{tag:"Driving",q:"Which is NON-ESSENTIAL driving?",o:["School","Dental appointment","Library trip for fun","Required family commitment"],a:2,why:"Fun library trips, playdates, and shopping are non-essential."},
+{tag:"Driving",q:"Before an optional ride, a child must:",o:["Just get in the car","Finish checklist, be ready on time, speak respectfully","Demand the ride","Complain less than usual"],a:1,why:"Optional driving requires checklist done, gear ready, punctuality, and thanks."},
+{tag:"Driving",q:"\u201CI will support your growth, but I will not reward ___.\u201D",o:["effort","disrespect, laziness, or entitlement","reading","sleep"],a:1,why:"Support for growth, not for disrespect, laziness, or entitlement."},
+{tag:"Driving",q:"\u201CYou HAVE to drive me!\u201D For optional activities, driving is:",o:["A guaranteed duty","Part of the privilege","Never available","Always free"],a:1,why:"For optional activities, the ride is part of the privilege."},
+{tag:"Driving",q:"Complaining in the car during an optional ride:",o:["Is fine","Works against the privilege","Earns dessert","Speeds things up"],a:1,why:"Optional rides require respect and no complaining."},
+{tag:"Driving",q:"Parents are not a free ___.",o:["cook","taxi service","bank","tutor"],a:1,why:"Parents are not a free taxi service."},
+
+// ===== Food (55-61) =====
+{tag:"Food",q:"Which is the respectful way to ask about food?",o:["\u201CThis food is bad.\u201D","\u201CThank you for the food. Next time could we have ___?\u201D","\u201CWhy can't we eat like other families?\u201D","\u201CI don't want this.\u201D"],a:1,why:"Basic food is responsibility; special food is privilege. Requests, not demands."},
+{tag:"Food",q:"Parents MUST provide:",o:["Restaurant meals","Safe, healthy, reasonable food","Bubble tea daily","Dessert every night"],a:1,why:"Parents must provide enough safe, healthy food."},
+{tag:"Food",q:"Which is NOT required of parents?",o:["Enough food","Healthy meals","Takeout and premium snacks","Reasonable school lunch"],a:2,why:"Takeout, bubble tea, dessert, and premium snacks are not required."},
+{tag:"Food",q:"\u201CI don't like this food.\u201D The answer:",o:["You don't have to eat","You needn't love every meal, but speak respectfully","Order something else","Skip the meal"],a:1,why:"You don't have to love every meal, but must speak respectfully."},
+{tag:"Food",q:"If a child complains rudely about food, a likely consequence is:",o:["A new dish","No special treat that day, help clean kitchen","Extra dessert","Nothing"],a:1,why:"Rude food complaints can mean no treat and helping with the kitchen."},
+{tag:"Food",q:"\u201CBasic food is responsibility. Special food is ___.\u201D",o:["unhealthy","privilege","required","free"],a:1,why:"Basic food is responsibility; special food is privilege."},
+{tag:"Food",q:"Children may make food ___, not ___.",o:["demands, requests","requests, demands","rules, choices","threats, jokes"],a:1,why:"Children may make requests, not demands."},
+
+// ===== Travel (62-68) =====
+{tag:"Travel",q:"On a family vacation, who decides destination, budget, and schedule?",o:["The children","The parents","The loudest complainer","Split equally"],a:1,why:"A vacation is a family privilege, not a child service package."},
+{tag:"Travel",q:"\u201COther families went somewhere better.\u201D Answer:",o:["Let's go there too","You're comparing destinations, not cost, planning, and priorities","Vacations are a contest","Complain to the hotel"],a:1,why:"Travel isn't chosen by competition with other families."},
+{tag:"Travel",q:"During travel, children must:",o:["Decide the schedule","Be flexible, organized, and say thank you","Complain to improve it","Pick the hotel"],a:1,why:"Carry your belongings, stay flexible, and show appreciation."},
+{tag:"Travel",q:"\u201CThis hotel isn't good enough.\u201D Answer:",o:["We'll upgrade","You're showing you're not ready for higher-level travel","You're right","Pick another"],a:1,why:"Complaining reduces future travel privilege."},
+{tag:"Travel",q:"Children may suggest travel ideas, but they may NOT:",o:["Be excited","Decide the budget and destination","Pack a bag","Enjoy it"],a:1,why:"Kids may suggest respectfully; parents decide the plan and budget."},
+{tag:"Travel",q:"A vacation is a family privilege that requires:",o:["Money from kids","Cooperation, appreciation, and flexibility","Constant comparison","Perfect weather"],a:1,why:"Travel requires cooperation, appreciation, and flexibility."},
+{tag:"Travel",q:"Comparing your trip to other families' trips ignores their:",o:["Photos","Cost, planning, work, and priorities","Bad luck","Snacks"],a:1,why:"Comparison ignores cost, planning, time, stress, and family priorities."},
+
+// ===== Comparison (69-74) =====
+{tag:"Comparison",q:"\u201COther kids don't have to clean\u201D is a fair reason to skip chores.",o:["True","False"],a:1,why:"That compares benefits, not responsibilities."},
+{tag:"Comparison",q:"When you compare other kids' freedom, what do you usually ignore?",o:["Their snacks","Their responsibilities","Their toys","Their pets"],a:1,why:"You compare benefit with benefit and ignore responsibility."},
+{tag:"Comparison",q:"\u201CYou may compare responsibility with responsibility, not ___ with ___.\u201D",o:["kid, kid","benefit, benefit","rule, rule","food, food"],a:1,why:"Compare responsibility with responsibility, not benefit with benefit."},
+{tag:"Comparison",q:"What do you NOT know about other families?",o:["Their budget and stress","Their car color","Their address","Their school"],a:0,why:"You don't know their budget, stress, rules, or long-term consequences."},
+{tag:"Comparison",q:"Our family standard is based on:",o:["Classroom comparison","Our own values","Whoever has the most","Social media"],a:1,why:"Our standard is based on our values, not classroom comparison."},
+{tag:"Comparison",q:"\u201COther kids get more freedom.\u201D Answer:",o:["Then so should you","More responsibility earns more freedom","Freedom is random","Ask them why"],a:1,why:"More responsibility earns more freedom."},
+
+// ===== Current Lifestyle (75-80) =====
+{tag:"Lifestyle",q:"\u201CBut this is just our normal life.\u201D Answer:",o:["You're right, it's automatic","Normal does not mean automatic — parents work and sacrifice","Everyone lives like this","Don't worry"],a:1,why:"High-quality lifestyle requires high-quality behaviour."},
+{tag:"Lifestyle",q:"The current level of life exists because parents:",o:["Got lucky","Work, plan, pay, drive, and sacrifice","Did nothing","Won a prize"],a:1,why:"It exists because parents work, plan, pay, organize, and sacrifice."},
+{tag:"Lifestyle",q:"\u201CIf behaviour drops, lifestyle extras may ___.\u201D",o:["rise","drop","stay","double"],a:1,why:"If behaviour drops, lifestyle extras may drop."},
+{tag:"Lifestyle",q:"High-quality lifestyle requires high-quality:",o:["luck","behaviour","toys","friends"],a:1,why:"High-quality behaviour: respect, responsibility, gratitude, contribution."},
+{tag:"Lifestyle",q:"\u201CIf you want the benefits of a high-standard family, you must contribute to the ___.\u201D",o:["chores list","standards of that family","neighbours","budget"],a:1,why:"You must contribute to the standards of the family."},
+{tag:"Lifestyle",q:"Treating the lifestyle as automatic is:",o:["Smart","An entitlement mistake","Encouraged","Required"],a:1,why:"It's not automatic; it depends on parents' effort and your behaviour."},
+
+// ===== Training Attitude (81-86) =====
+{tag:"Training",q:"If you ask for higher standards and better coaching, you must:",o:["Get paid more","Show a serious training attitude","Train less","Only train when you feel like it"],a:1,why:"If you want serious training, show serious attitude."},
+{tag:"Training",q:"\u201CThe coach is too strict.\u201D Answer:",o:["Quit","You asked for high standards; they come with correction and effort","The coach is wrong","Train alone"],a:1,why:"High standards come with correction, repetition, focus, and effort."},
+{tag:"Training",q:"\u201COther kids aren't serious either.\u201D Answer:",o:["Then relax","You're not training to be average","Copy them","Stop trying"],a:1,why:"Others' low standards aren't your excuse to lower yours."},
+{tag:"Training",q:"Required training behaviour includes:",o:["Making excuses","Accepting correction and following instructions","Arguing with the coach","Watching your phone"],a:1,why:"Pay attention, follow instructions, accept correction, respect the coach."},
+{tag:"Training",q:"If training attitude is poor, a consequence may be:",o:["A reward","Extra training investment pauses until attitude improves","More camps","Nothing"],a:1,why:"Optional privilege may drop and extra investment may pause."},
+{tag:"Training",q:"\u201CYou do not get high results with low ___.\u201D",o:["money","attention","gear","friends"],a:1,why:"You don't get high results with low attention."},
+
+// ===== Household (87-92) =====
+{tag:"Household",q:"\u201CWhy clean? I didn't make all the mess.\u201D Answer:",o:["Then don't","If you use the home, you help maintain it","Only your mess","Wait to be paid"],a:1,why:"You're a contributing family member, not a guest."},
+{tag:"Household",q:"\u201CThat's not my job.\u201D Answer:",o:["Okay, skip it","In a family, useful work is everyone's job","Hire someone","Do it tomorrow"],a:1,why:"In a family, useful work is everyone's job."},
+{tag:"Household",q:"\u201CYou are not a guest. You are a ___ family member.\u201D",o:["paying","contributing","temporary","quiet"],a:1,why:"You are a contributing family member."},
+{tag:"Household",q:"Which is a child's household responsibility?",o:["Paying the mortgage","Cleaning their own room and bathroom after use","Filing taxes","Driving the car"],a:1,why:"Own room, desk, clothes, books, gear, and bathroom-after-use."},
+{tag:"Household",q:"Everyone who lives in the house must:",o:["Pay rent","Help maintain the house","Stay quiet","Cook dinner"],a:1,why:"If you use the house, you help maintain the house."},
+{tag:"Household",q:"Mess made in the car is whose responsibility?",o:["Only the driver's","The child who made it","Nobody's","The next passenger's"],a:1,why:"Children clean the mess they create, including in the car."},
+
+// ===== Money / Paid Work (93-97) =====
+{tag:"Money",q:"You should be paid for cleaning your own room.",o:["True","False"],a:1,why:"Basic personal responsibility isn't paid; extra useful work is."},
+{tag:"Money",q:"Which is EXTRA work that may be paid?",o:["Putting your own clothes away","Mowing the lawn","Sorting your own books","Preparing your own gear"],a:1,why:"Mowing, deep cleaning, yard cleanup, and garbage may be paid."},
+{tag:"Money",q:"\u201CWhy don't I get paid for everything?\u201D Answer:",o:["You should","Adults aren't paid to clean their own home either","Money is unlimited","Ask louder"],a:1,why:"Payment is for extra useful work, not basic responsibility."},
+{tag:"Money",q:"\u201CMoney is earned by useful work, not by ___.\u201D",o:["working","asking","cleaning","helping"],a:1,why:"Money is earned by useful work, not by asking."},
+{tag:"Money",q:"Preparing your own school items is:",o:["A paid job","Basic responsibility, usually not paid","A privilege","A reward"],a:1,why:"Preparing your own items is basic, usually unpaid responsibility."},
+
+// ===== Appreciation (98-100... and beyond) =====
+{tag:"Appreciation",q:"Saying \u201Cthank you\u201D once means you've shown full appreciation.",o:["True","False"],a:1,why:"Appreciation is behaviour, not only words."},
+{tag:"Appreciation",q:"\u201CAppreciation is ___, not only words.\u201D",o:["money","behaviour","silence","reading"],a:1,why:"Appreciation is behaviour, not only words."},
+{tag:"Appreciation",q:"\u201CI already said thank you.\u201D Answer:",o:["That's enough","If you still complain, delay, and make messes, that isn't real appreciation","Say it again","No need to do more"],a:1,why:"Words matter, but behaviour matters more."},
+{tag:"Appreciation",q:"Which is an example of appreciation as behaviour?",o:["Complaining quietly","Being ready on time and helping without being asked","Saying thanks then arguing","Ignoring instructions"],a:1,why:"Being ready, not complaining, trying hard, and helping show appreciation."},
+
+// ===== Consequences (extra) =====
+{tag:"Consequences",q:"Consequences in this family exist to:",o:["Punish out of anger","Train you for real life","Make you feel bad","Win arguments"],a:1,why:"Consequences are not revenge — they're real-life training."},
+{tag:"Consequences",q:"Level 1 consequence (Correction) is used for:",o:["Serious problems","Small mistakes fixed immediately","Repeated disrespect","Lost privileges"],a:1,why:"Level 1 is a quick correction for small mistakes."},
+{tag:"Consequences",q:"Level 5 (Parent Review) asks the child to answer:",o:["Who to blame","What rule I broke and how I'll repair it","Why parents are unfair","Nothing"],a:1,why:"Parent review covers the rule broken, the effect, and the repair plan."},
+{tag:"Consequences",q:"\u201CBroken responsibility leads to reduced ___.\u201D",o:["sleep","privilege","food","love"],a:1,why:"Broken responsibility leads to reduced privilege."},
+
+// ===== Common Arguments (extra) =====
+{tag:"Fairness",q:"\u201CThat's not fair!\u201D What does fair really mean?",o:["Everyone gets the same","Each person carries responsibility for their role","Kids decide","The loudest wins"],a:1,why:"Fair does not mean same."},
+{tag:"Excuses",q:"\u201CI was going to do it later.\u201D Answer:",o:["Fine, later","Later often becomes forgotten — responsibility before enjoyment","After screen time","If you remember"],a:1,why:"Responsibility comes before enjoyment."},
+{tag:"Excuses",q:"\u201CI forgot.\u201D Answer:",o:["No problem ever","Once is a mistake; repeatedly is a system problem — use your checklist","Forgetting is fine","Skip it"],a:1,why:"Use your checklist to fix repeated forgetting."},
+{tag:"Excuses",q:"\u201CI'm tired.\u201D Answer:",o:["Skip everything","Tired is real, but basic responsibility still gets done","Go to bed, no chores","Never do it"],a:1,why:"We can adjust method or timing, but don't remove responsibility every time."},
+{tag:"Excuses",q:"\u201CThis is boring.\u201D Answer:",o:["Then stop","Many important things are boring; boring doesn't mean unnecessary","You're right","Skip it"],a:1,why:"Cleaning, preparing, and practicing are boring but necessary."},
+{tag:"Apology",q:"\u201CI said sorry!\u201D What completes the idea?",o:["Sorry fixes everything","Sorry is the beginning; repair is the proof","Say it twice","Nothing more needed"],a:1,why:"You must correct the action, not only say the word."},
+{tag:"Fairness",q:"\u201CYou're too strict.\u201D Answer:",o:["You're right","Strict means the standard is clear and consistent, not unfair","Rules will drop","Ignore it"],a:1,why:"Strict means clear and consistent — preparing kids for real life."},
+{tag:"Fairness",q:"\u201CI already did enough.\u201D Answer:",o:["Then stop","Enough is decided by the standard, not your feeling","You're done","Take a break"],a:1,why:"If the task isn't complete, it isn't done."},
+{tag:"Fairness",q:"\u201CWhy do I have to help? I'm just a kid.\u201D Answer:",o:["You're right","You're a kid AND a family member; your responsibility isn't zero","Kids don't help","Wait till you're older"],a:1,why:"Family members contribute; a child's responsibility is smaller but not zero."},
+{tag:"Fairness",q:"\u201CYou don't appreciate me.\u201D Answer:",o:["Maybe not","We appreciate you, but appreciation doesn't remove responsibility","You're right","No comment"],a:1,why:"Being loved doesn't mean being excused from family standards."},
+
+// ===== Purpose / Big Picture (extra) =====
+{tag:"Purpose",q:"This family's three-part rule is: more responsibility earns more freedom, more appreciation earns more support, and more entitlement:",o:["earns more toys","reduces privileges","is rewarded","is ignored"],a:1,why:"More entitlement reduces privileges."},
+{tag:"Purpose",q:"This family is raising children who are responsible, respectful, grateful, and:",o:["quiet and obedient only","coachable and able to solve problems","perfect at everything","always winning"],a:1,why:"The aim is responsible, respectful, coachable problem-solvers."},
+{tag:"Purpose",q:"\u201CParents provide the foundation of life. Children must learn to carry ___.\u201D",o:["money","responsibility","the house","everything"],a:1,why:"Children must learn to carry responsibility."},
+{tag:"Purpose",q:"The family does NOT reward:",o:["Effort","Entitlement, laziness, and disrespect","Gratitude","Problem-solving"],a:1,why:"It doesn't reward entitlement, laziness, disrespect, or constant complaining."},
+{tag:"Purpose",q:"Children earn freedom through ___ and trust through consistent ___.",o:["asking, words","responsibility, behaviour","luck, charm","age, time"],a:1,why:"Earn freedom through responsibility; earn trust through consistent behaviour."},
+];
+
+/* ===== quiz engine: solo + versus, per-question timer ===== */
+let cfg = {mode:'solo', len:10, time:20};
+let current = [];
+let scores = {kid:0, parent:0};
+let timerId = null, timeLeft = 0, activeIdx = 0;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// setup pill handlers
+function wirePills(rowId, key, cast){
+  document.getElementById(rowId).querySelectorAll('.pill').forEach(p=>{
+    p.onclick=()=>{
+      p.parentElement.querySelectorAll('.pill').forEach(x=>x.classList.remove('on'));
+      p.classList.add('on');
+      cfg[key]=cast(p.dataset[key]);
+    };
+  });
+}
+wirePills('modeRow','mode',v=>v);
+wirePills('lenRow','len',v=>parseInt(v));
+wirePills('timeRow','time',v=>parseInt(v));
+
+function startQuiz(){
+  scores={kid:0,parent:0};
+  const picked = shuffle(POOL).slice(0, Math.min(cfg.len, POOL.length)).map((item,i)=>{
+    const correctText=item.o[item.a];
+    const opts=shuffle(item.o);
+    return {...item, o:opts, a:opts.indexOf(correctText), picked:null, locked:false,
+            who: cfg.mode==='versus' ? (i%2===0?'kid':'parent') : null};
+  });
+  current=picked;
+  document.getElementById('setup').style.display='none';
+  document.getElementById('metaBar').style.display='flex';
+  document.getElementById('liveControls').style.display='flex';
+  document.getElementById('scorecard').classList.remove('show');
+  document.getElementById('checkBtn').disabled=false;
+  document.getElementById('checkBtn').textContent='Check Answers';
+  document.getElementById('scoreboard').classList.toggle('show', cfg.mode==='versus');
+  render();
+  updateScores();
+  if(cfg.time>0){activeIdx=0; startTimerFor(0);} else {document.getElementById('timer').textContent='No timer';}
+  updateMeta();
+}
+
+function render(){
+  const quiz=document.getElementById('quiz');quiz.innerHTML='';
+  const L=['A','B','C','D'];
+  current.forEach((item,qi)=>{
+    const card=document.createElement('div');
+    card.className='q-card'+(item.who?(' turn-'+item.who):'');
+    card.id='card'+qi;
+    let whoTag = item.who ? `<span class="q-who ${item.who}">${item.who==='kid'?'Kids':'Parents'}</span>` : '';
+    card.innerHTML=`<span class="q-num">Q${qi+1}</span>${whoTag}<span class="q-tag">${item.tag}</span><div class="q-text">${item.q}</div>`;
+    const opts=document.createElement('div');opts.className='opts';
+    item.o.forEach((text,oi)=>{
+      const el=document.createElement('div');el.className='opt';
+      el.innerHTML=`<span class="mark">${L[oi]}</span><span>${text}</span>`;
+      el.onclick=()=>{
+        if(item.locked)return;
+        item.picked=oi;
+        opts.querySelectorAll('.opt').forEach(o=>o.classList.remove('chosen'));
+        el.classList.add('chosen');
+        updateMeta();
+        // in timed versus, picking advances the timer to next unanswered
+        if(cfg.time>0){ maybeAdvanceTimer(qi); }
+      };
+      opts.appendChild(el);
+    });
+    card.appendChild(opts);
+    const ex=document.createElement('div');ex.className='explain';
+    ex.innerHTML=`<b>Why:</b> ${item.why}`;card.appendChild(ex);
+    quiz.appendChild(card);
+  });
+}
+
+/* timer governs one question at a time, top to bottom */
+function startTimerFor(idx){
+  clearInterval(timerId);
+  activeIdx=idx;
+  if(idx>=current.length){ document.getElementById('timer').textContent='Time up — check answers'; return; }
+  timeLeft=cfg.time;
+  highlightActive(idx);
+  paintTimer();
+  timerId=setInterval(()=>{
+    timeLeft--;
+    paintTimer();
+    if(timeLeft<=0){
+      clearInterval(timerId);
+      // lock this question (no answer counts if unpicked), move on
+      current[idx].locked = current[idx].locked; // leave; scoring on check
+      const next=nextUnlockedIndex(idx+1);
+      startTimerFor(next);
+    }
+  },1000);
+}
+function nextUnlockedIndex(from){ return from; }
+function maybeAdvanceTimer(qi){
+  // if the active question got answered, jump timer to next
+  if(qi===activeIdx){ startTimerFor(activeIdx+1); }
+}
+function highlightActive(idx){
+  document.querySelectorAll('.q-card').forEach((c,i)=>c.style.outline = i===idx?'2px solid var(--gold)':'none');
+  const card=document.getElementById('card'+idx);
+  if(card) card.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function paintTimer(){
+  const t=document.getElementById('timer');
+  t.textContent='Q'+(activeIdx+1)+' · '+timeLeft+'s';
+  t.className='timer'+(timeLeft<=5?' danger':(timeLeft<=10?' warn':''));
+}
+
+function updateMeta(){
+  const answered=current.filter(i=>i.picked!==null).length;
+  document.getElementById('answered').textContent=answered+' answered';
+  document.getElementById('progress').style.width=(answered/current.length*100)+'%';
+}
+function updateScores(){
+  document.getElementById('kidScore').textContent=scores.kid;
+  document.getElementById('parentScore').textContent=scores.parent;
+}
+
+function check(){
+  clearInterval(timerId);
+  document.querySelectorAll('.q-card').forEach(c=>c.style.outline='none');
+  let solo=0; scores={kid:0,parent:0};
+  current.forEach((item,qi)=>{
+    item.locked=true;
+    const opts=document.querySelectorAll('#card'+qi+' .opt');
+    opts.forEach(o=>o.classList.add('locked'));
+    opts[item.a].classList.add('correct');
+    const right = item.picked===item.a;
+    if(right){ solo++; if(item.who) scores[item.who]++; }
+    else if(item.picked!==null){ opts[item.picked].classList.add('wrong'); }
+    document.querySelector('#card'+qi+' .explain').classList.add('show');
+  });
+  updateScores();
+  showResult(solo);
+  document.getElementById('checkBtn').disabled=true;
+  document.getElementById('checkBtn').textContent='Answers Checked';
+  document.getElementById('timer').textContent='Done';
+  document.getElementById('timer').className='timer';
+}
+
+function showResult(solo){
+  const sc=document.getElementById('scorecard');
+  if(cfg.mode==='versus'){
+    const k=scores.kid, p=scores.parent;
+    let head, verdict;
+    if(k>p){head='Kids Win! 🏆'; verdict='The kids know the family standard best — well earned.';}
+    else if(p>k){head='Parents Win! 🏆'; verdict='Parents hold the line. Kids, study up and rematch!';}
+    else {head="It's a Tie!"; verdict='Evenly matched — run it back to break the draw.';}
+    sc.innerHTML=`<div class="score-big">${head}</div>
+      <div class="winner-row">
+        <div class="team kid"><div class="team-name">Kids</div><div class="team-score">${k}</div></div>
+        <div class="team parent"><div class="team-name">Parents</div><div class="team-score">${p}</div></div>
+      </div>
+      <div class="verdict">${verdict}</div>`;
+  } else {
+    const pct=solo/current.length;
+    let v;
+    if(pct===1)v="Perfect. You've truly learned the family standard.";
+    else if(pct>=.8)v="Strong work — you understand responsibility and respect.";
+    else if(pct>=.6)v="Good start. Review the misses and try again.";
+    else v="Time to re-read the rules together. Responsibility first!";
+    sc.innerHTML=`<div class="score-big">${solo}/${current.length}</div><div class="score-label">Your Score</div><div class="verdict">${v}</div>`;
+  }
+  sc.classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function restart(){
+  clearInterval(timerId);
+  document.getElementById('setup').style.display='block';
+  document.getElementById('metaBar').style.display='none';
+  document.getElementById('liveControls').style.display='none';
+  document.getElementById('scoreboard').classList.remove('show');
+  document.getElementById('scorecard').classList.remove('show');
+  document.getElementById('quiz').innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('startBtn').onclick=startQuiz;
+document.getElementById('checkBtn').onclick=check;
+document.getElementById('restartBtn').onclick=restart;
+</script>
+</body>
+</html>
